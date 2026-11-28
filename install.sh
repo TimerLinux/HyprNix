@@ -58,6 +58,6 @@ NoDisplay=true
 EOF
 
 # Katalogi domowe (Pobrane, Dokumenty, ...) według user-dirs.dirs
-xdg-user-dirs-update
+xdg-user-dirs-update --force
 
 echo ":: Gotowe. Zrestartuj komputer: sudo reboot"
