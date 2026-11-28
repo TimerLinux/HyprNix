@@ -50,6 +50,12 @@ Type=Application
 Name=uuctl
 NoDisplay=true
 EOF
+cat > "$HOME/.local/share/applications/dev.noctalia.Noctalia.desktop" << 'EOF'
+[Desktop Entry]
+Type=Application
+Name=Noctalia
+NoDisplay=true
+EOF
 
 # Katalogi domowe (Pobrane, Dokumenty, ...) według user-dirs.dirs
 xdg-user-dirs-update
