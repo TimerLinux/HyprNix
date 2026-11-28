@@ -42,6 +42,15 @@ mkdir -p "$HOME/.config"
 cp -r "$DIR/config/." "$HOME/.config/"
 chmod +x "$HOME/.config/hypr/scripts/"*
 
+# Ukrycie uuctl z launchera
+mkdir -p "$HOME/.local/share/applications"
+cat > "$HOME/.local/share/applications/uuctl.desktop" << 'EOF'
+[Desktop Entry]
+Type=Application
+Name=uuctl
+NoDisplay=true
+EOF
+
 # Katalogi domowe (Pobrane, Dokumenty, ...) według user-dirs.dirs
 xdg-user-dirs-update
 
