@@ -171,6 +171,7 @@
     mangojuice
     xdg-user-dirs
     git
+    qbittorrent
   ];
   
   programs.steam = {
