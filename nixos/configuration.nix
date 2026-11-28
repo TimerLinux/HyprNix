@@ -43,7 +43,7 @@
 
   # ─── Sieć ────────────────────────────────────────────────────────────
   networking = {
-    hostName = "nixos";
+    hostName = "linux";
     networkmanager.enable = true;
   };
 
