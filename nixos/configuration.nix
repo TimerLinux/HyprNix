@@ -172,6 +172,7 @@
     xdg-user-dirs
     git
     qbittorrent
+    protonplus
   ];
   
   programs.steam = {
