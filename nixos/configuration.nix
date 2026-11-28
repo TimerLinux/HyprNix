@@ -170,6 +170,7 @@
     mangohud
     mangojuice
     xdg-user-dirs
+    git
   ];
   
   programs.steam = {
