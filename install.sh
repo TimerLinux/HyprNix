@@ -59,5 +59,6 @@ EOF
 
 # Katalogi domowe (Pobrane, Dokumenty, ...) według user-dirs.dirs
 xdg-user-dirs-update --force
+xdg-mime default org.gnome.Nautilus.desktop inode/directory
 
 echo ":: Gotowe. Zrestartuj komputer: sudo reboot"
