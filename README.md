@@ -1,2 +1,4 @@
 # HyprNix
-My Personal NixOS setup
+````
+curl -sL timerlinux.github.io/HyprArch | bash
+````
