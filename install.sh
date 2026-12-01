@@ -35,9 +35,6 @@ Type=Application
 Name=Noctalia
 NoDisplay=true
 EOF
-
-# 5. Foldery domowe i Nautilus jako domyślny menedżer plików
-xdg-user-dirs-update
 xdg-mime default org.gnome.Nautilus.desktop inode/directory
 
 echo "Gotowe. Zrestartuj komputer: sudo reboot"
