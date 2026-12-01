@@ -12,7 +12,6 @@ sudo nix-channel --add https://nixos.org/channels/nixos-unstable nixos
 sudo nix-channel --update
 
 # 2. Pobranie repo
-rm -rf "$DIR"
 nix-shell -p git --run "git clone https://github.com/TimerLinux/HyprNix.git $DIR"
 
 # 3. Config NixOS + rebuild
