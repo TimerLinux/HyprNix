@@ -1,186 +1,123 @@
+# Edit this configuration file to define what should be installed on
+# your system. Help is available in the configuration.nix(5) man page, on
+# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
+
 { config, pkgs, ... }:
 
 {
-  imports = [
-    ./hardware-configuration.nix
-  ];
-
-  # ─── Boot ────────────────────────────────────────────────────────────
-  boot = {
-    kernelPackages = pkgs.linuxPackages_latest;
-    kernelParams = [
-      "quiet"
-      "fbcon=vc:2-6"
+  imports =
+    [ # Include the results of the hardware scan.
+      ./hardware-configuration.nix
+      ./nvidia.nix
+      ./boot.nix
+      ./hyprland.nix
+      ./noctalia.nix
+      ./pkgs.nix
+      ./services.nix
+      ./hardware.nix
+      ./fonts.nix
     ];
 
-    loader = {
-      systemd-boot = {
-        enable = true;
-        configurationLimit = 2;
-      };
-      efi.canTouchEfiVariables = true;
-      timeout = 0;
-    };
-  };
+  # Use the systemd-boot EFI boot loader.
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
 
-  # ─── Nix ─────────────────────────────────────────────────────────────
-  nix.settings = {
-    experimental-features = [ "nix-command" "flakes" ];
-    auto-optimise-store = true;
-  };
+  networking.hostName = "linux"; # Define your hostname.
+  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
-  nixpkgs.config.allowUnfree = true;
+  # Configure network proxy if necessary
+  # networking.proxy.default = "http://user:password@proxy:port/";
+  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
 
-  programs.nh = {
-    enable = true;
-    clean = {
-      enable = true;
-      extraArgs = "--keep 2";
-    };
-  };
+  # Enable networking
+  networking.networkmanager.enable = true;
 
-  documentation.nixos.enable = false;
-
-  # ─── Sieć ────────────────────────────────────────────────────────────
-  networking = {
-    hostName = "linux";
-    networkmanager.enable = true;
-  };
-
-  # ─── Lokalizacja ─────────────────────────────────────────────────────
+  # Set your time zone.
   time.timeZone = "Europe/Warsaw";
 
-  i18n = {
-    defaultLocale = "pl_PL.UTF-8";
-    extraLocaleSettings = {
-      LC_ADDRESS = "pl_PL.UTF-8";
-      LC_IDENTIFICATION = "pl_PL.UTF-8";
-      LC_MEASUREMENT = "pl_PL.UTF-8";
-      LC_MONETARY = "pl_PL.UTF-8";
-      LC_NAME = "pl_PL.UTF-8";
-      LC_NUMERIC = "pl_PL.UTF-8";
-      LC_PAPER = "pl_PL.UTF-8";
-      LC_TELEPHONE = "pl_PL.UTF-8";
-      LC_TIME = "pl_PL.UTF-8";
-    };
+  # Select internationalisation properties.
+  i18n.defaultLocale = "pl_PL.UTF-8";
+
+  i18n.extraLocaleSettings = {
+    LC_ADDRESS = "pl_PL.UTF-8";
+    LC_IDENTIFICATION = "pl_PL.UTF-8";
+    LC_MEASUREMENT = "pl_PL.UTF-8";
+    LC_MONETARY = "pl_PL.UTF-8";
+    LC_NAME = "pl_PL.UTF-8";
+    LC_NUMERIC = "pl_PL.UTF-8";
+    LC_PAPER = "pl_PL.UTF-8";
+    LC_TELEPHONE = "pl_PL.UTF-8";
+    LC_TIME = "pl_PL.UTF-8";
   };
 
-  console.keyMap = "pl2";
-
+  # Configure keymap in X11
   services.xserver.xkb = {
     layout = "pl";
     variant = "";
   };
 
-  # ─── Sprzęt / NVIDIA ─────────────────────────────────────────────────
-  services.xserver.videoDrivers = [ "nvidia" ];
+  # Configure console keymap
+  console.keyMap = "pl2";
 
-  hardware = {
-    graphics = {
-      enable = true;
-      enable32Bit = true;
-    };
-
-    nvidia = {
-      open = true;
-      modesetting.enable = true;
-      nvidiaSettings = true;
-      powerManagement.enable = true;
-      package = config.boot.kernelPackages.nvidiaPackages.latest;
-    };
-
-    bluetooth.enable = true;
-  };
-
-  # ─── Pulpit ──────────────────────────────────────────────────────────
-  programs.hyprland = {
-    enable = true;
-    withUWSM = true;
-    xwayland.enable = true;
-  };
-
-  services.displayManager.noctalia-greeter = {
-    enable = true;
-    passwordlessSyncUsers = [ "nixos" ];
-    cursorTheme = {
-      package = pkgs.bibata-cursors;
-      name = "Bibata-Modern-Ice";
-    };
-    settings = {
-      keyboard.layout = "pl";
-      cursor.size = 24;
-    };
-  };
-
-  programs.dconf.enable = true;
-
-  fonts.packages = with pkgs; [
-    nerd-fonts.jetbrains-mono
-    noto-fonts
-    noto-fonts-cjk-sans
-    noto-fonts-color-emoji
-    liberation_ttf
-  ];
-
-  # ─── Usługi ──────────────────────────────────────────────────────────
-  services = {
-    upower.enable = true;
-    power-profiles-daemon.enable = true;
-    gvfs.enable = true;
-    udisks2.enable = true;
-  };
-
-  # ─── Shell ───────────────────────────────────────────────────────────
-  programs.fish = {
-    enable = true;
-    interactiveShellInit = ''
-      function rebuild
-        sudo nixos-rebuild switch $argv
-        and nh clean all --keep 2
-      end
-    '';
-  };
-
-  # ─── Użytkownik ──────────────────────────────────────────────────────
-  users.users.nixos = {
+  # Define a user account. Don't forget to set a password with ‘passwd’.
+  users.users."nixos" = {
     isNormalUser = true;
     description = "NixOS";
     extraGroups = [ "networkmanager" "wheel" ];
+    packages = with pkgs; [];
   };
 
-  # ─── Pakiety ─────────────────────────────────────────────────────────
-  environment.systemPackages = with pkgs; [
-    # Pulpit
-    noctalia
-    kitty
-    firefox
-    nautilus
-    gnome-text-editor
+  # Allow unfree packages
+  nixpkgs.config.allowUnfree = true;
 
-    # Wygląd
-    adw-gtk3
-    adwaita-icon-theme
-    bibata-cursors
-    nwg-look
+  # List packages installed in system profile.
+  # You can use https://search.nixos.org/ to find more packages (and options).
+  # environment.systemPackages = with pkgs; [
+  #   vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
+  #   wget
+  # ];
 
-    # Narzędzia
-    btop
-    fastfetch
-    faugus-launcher
-    mangohud
-    mangojuice
-    xdg-user-dirs
-    git
-    qbittorrent
-    protonplus
-  ];
-  
-  programs.steam = {
-    enable = true;
-  };
-  
-  services.lact.enable = true;
+  # Some programs need SUID wrappers, can be configured further or are
+  # started in user sessions.
+  # programs.mtr.enable = true;
+  # programs.gnupg.agent = {
+  #   enable = true;
+  #   enableSSHSupport = true;
+  # };
 
-  # Nie zmieniaj. Patrz: man configuration.nix
-  system.stateVersion = "26.05";
+  # List services that you want to enable:
+
+  # Enable the OpenSSH daemon.
+  # services.openssh.enable = true;
+
+  # Open ports in the firewall.
+  # networking.firewall.allowedTCPPorts = [ ... ];
+  # networking.firewall.allowedUDPPorts = [ ... ];
+  # Or disable the firewall altogether.
+  # networking.firewall.enable = false;
+
+  # Copy the NixOS configuration file and link it from the resulting system
+  # (/run/current-system/configuration.nix). This is useful in case you
+  # accidentally delete configuration.nix.
+  # system.copySystemConfiguration = true;
+
+  # This option defines the first version of NixOS you have installed on this particular machine,
+  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
+  #
+  # Most users should NEVER change this value after the initial install, for any reason,
+  # even if you've upgraded your system to a new NixOS release.
+  #
+  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
+  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
+  # to actually do that.
+  #
+  # This value being lower than the current NixOS release does NOT mean your system is
+  # out of date, out of support, or vulnerable.
+  #
+  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
+  # and migrated your data accordingly.
+  #
+  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
+  system.stateVersion = "26.05"; # Did you read the comment?
+
 }
