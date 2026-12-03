@@ -44,7 +44,7 @@ radius = 80
 show_dots = true
 
 [hooks]
-colors_changed = "./.config/hypr/scripts/theme-reload"
+colors_changed = "~/.config/hypr/scripts/theme-reload"
 
 [location]
 auto_locate = true
