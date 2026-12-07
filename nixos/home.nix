@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 
 {
   imports = [ <home-manager/nixos> ];
@@ -8,7 +8,7 @@
     useUserPackages = true;
 
     users.nixos = {
-      home.stateVersion = "26.11";
+      home.stateVersion = config.system.stateVersion;
 
       xdg.desktopEntries = {
         uuctl = {
