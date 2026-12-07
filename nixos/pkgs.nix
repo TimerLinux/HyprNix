@@ -1,0 +1,58 @@
+{ config, pkgs, ... }:
+
+{
+  environment.systemPackages = with pkgs; [
+    #Core
+    noctalia
+    kitty
+    nautilus
+    xdg-user-dirs
+    bibata-cursors
+    fastfetch
+    btop
+    adwaita-icon-theme
+    adw-gtk3
+    nwg-look
+    mangohud
+    icoextract
+    ffmpegthumbnailer
+    glib
+    gsettings-desktop-schemas
+    papirus-icon-theme
+  ];
+
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  users.users.nixos.shell = pkgs.fish;
+
+  programs = {
+    steam.enable = true;
+    dconf.enable = true;
+    nh.enable = true;
+    fish.enable = true;
+    appimage = {
+      enable = true;
+      binfmt = true;
+      package = pkgs.appimage-run.override {
+        extraPkgs = pkgs: [ pkgs.icu ];
+      };
+    };
+    fish.shellAbbrs = {
+      switch = "nh os switch -f '<nixpkgs/nixos>'";
+      update = "sudo nix-channel --update && nh os switch -f '<nixpkgs/nixos>' && flatpak update -y";
+      clean = "nh clean all --keep 3 && flatpak uninstall --unused -y";
+    };
+    hyprland = {
+      enable = true;
+      withUWSM = true;
+      xwayland.enable = true;
+    };
+    firefox = {
+      enable = true;
+      languagePacks = [ "pl" ];
+      preferences = {
+        "media.ffmpeg.vaapi.enabled" = true;
+        "widget.dmabuf.force-enabled" = true;
+      };
+    };
+  };
+}
