@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# HyprNix: instaluje dotfiles i konfigurację NixOS na świeżej instalacji.
+# HyprNix: instaluje konfigurację NixOS i dotfiles na świeżej instalacji.
 # Użycie: curl -sL timerlinux.github.io/HyprNix | bash
 set -euo pipefail
 
@@ -22,11 +22,11 @@ if command -v git >/dev/null; then
 else
   nix-shell -p git --run "git clone -q --depth 1 '$REPO' '$TMP/HyprNix'"
 fi
-SRC="$TMP/HyprNix"
+SRC="$TMP/HyprNix/nixos"
 
 # 2. Skopiuj moduły (bez configuration.nix i hardware-configuration.nix)
 MODULES=()
-for f in "$SRC"/nixos/*.nix; do
+for f in "$SRC"/*.nix; do
   name="$(basename "$f")"
   case "$name" in
     configuration.nix|hardware-configuration.nix) continue ;;
@@ -36,45 +36,60 @@ for f in "$SRC"/nixos/*.nix; do
 done
 info "Skopiowano moduły: ${MODULES[*]}"
 
-# 3. Dopisz brakujące moduły do imports w wygenerowanym configuration.nix
+# 3. Skopiuj dotfiles do /etc/nixos/dotfiles
+info "Kopiowanie dotfiles do $NIXOS_DIR/dotfiles..."
+sudo rm -rf "$NIXOS_DIR/dotfiles"
+sudo cp -r "$SRC/dotfiles" "$NIXOS_DIR/dotfiles"
+
+# 4. /etc/nixos na własność użytkownika (edycja bez sudo, zapis ustawień przez programy)
+sudo chown -R "$(id -un):$(id -gn)" "$NIXOS_DIR"
+
+# 5. Dopisz brakujące moduły do imports w wygenerowanym configuration.nix
 TO_ADD=()
 for m in "${MODULES[@]}"; do
-  if ! sudo grep -q "\./$m" "$NIXOS_DIR/configuration.nix"; then
+  if ! grep -q "\./$m" "$NIXOS_DIR/configuration.nix"; then
     TO_ADD+=("$m")
   fi
 done
 if [ ${#TO_ADD[@]} -gt 0 ]; then
-  sudo awk -v mods="${TO_ADD[*]}" '
+  awk -v mods="${TO_ADD[*]}" '
     { print }
     /\.\/hardware-configuration\.nix/ && !done {
       n = split(mods, m, " ")
       for (i = 1; i <= n; i++) print "      ./" m[i]
       done = 1
     }
-  ' "$NIXOS_DIR/configuration.nix" | sudo tee "$NIXOS_DIR/configuration.nix.new" >/dev/null
-  sudo mv "$NIXOS_DIR/configuration.nix.new" "$NIXOS_DIR/configuration.nix"
+  ' "$NIXOS_DIR/configuration.nix" > "$NIXOS_DIR/configuration.nix.new"
+  mv "$NIXOS_DIR/configuration.nix.new" "$NIXOS_DIR/configuration.nix"
   info "Dodano do imports: ${TO_ADD[*]}"
 else
   info "Wszystkie moduły są już w imports."
 fi
 
-# 4. Kanały: nixos-unstable + Home Manager
-info "Ustawianie kanałów (nixos-unstable, home-manager)..."
-sudo nix-channel --add https://nixos.org/channels/nixos-unstable nixos
+# 6. Kanały: nixos-unstable-small + Home Manager
+info "Ustawianie kanałów (nixos-unstable-small, home-manager)..."
+sudo nix-channel --add https://nixos.org/channels/nixos-unstable-small nixos
 sudo nix-channel --add https://github.com/nix-community/home-manager/archive/master.tar.gz home-manager
 sudo nix-channel --update
 
-# 5. Dotfiles do ~/.config (istniejące są zastępowane)
-info "Kopiowanie dotfiles do ~/.config..."
-mkdir -p "$HOME/.config"
-for item in "$SRC"/config/* "$SRC"/config/.[!.]*; do
+# 7. Usuń z ~/.config foldery, które Home Manager zastąpi symlinkami do dotfiles
+for item in "$NIXOS_DIR"/dotfiles/*; do
   [ -e "$item" ] || continue
-  rm -rf "$HOME/.config/$(basename "$item")"
-  cp -r "$item" "$HOME/.config/"
+  target="$HOME/.config/$(basename "$item")"
+  if [ -e "$target" ] && [ ! -L "$target" ]; then
+    rm -rf "$target"
+  fi
 done
 
-# 6. Rebuild
+# 8. Rebuild (Home Manager utworzy symlinki ~/.config -> /etc/nixos/dotfiles)
 info "Przebudowa systemu (to potrwa)..."
 sudo nixos-rebuild switch
+
+# 9. Nautilus jako domyślny menedżer plików
+if command -v xdg-mime >/dev/null; then
+  xdg-mime default org.gnome.Nautilus.desktop inode/directory
+else
+  nix-shell -p xdg-utils --run "xdg-mime default org.gnome.Nautilus.desktop inode/directory"
+fi
 
 info "Gotowe! Uruchom komputer ponownie."
