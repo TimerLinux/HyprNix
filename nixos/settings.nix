@@ -1,6 +1,7 @@
 { config, pkgs, ... }:
 
 {
+  users.users.nixos.shell = pkgs.fish;
   documentation.nixos.enable = false;
   nix.settings.auto-optimise-store = true;
   nix.settings.experimental-features = [ "nix-command" ];
