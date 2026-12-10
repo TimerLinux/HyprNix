@@ -20,18 +20,7 @@
     glib
     gsettings-desktop-schemas
     papirus-icon-theme
-    #Addons
-    vscodium
-    faugus-launcher
-    qbittorrent
-    discord
-    protonplus
-    kdePackages.ark
-    motrix
   ];
-
-  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-  users.users.nixos.shell = pkgs.fish;
 
   programs = {
     steam.enable = true;
