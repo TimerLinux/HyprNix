@@ -28,7 +28,6 @@
     dconf.enable = true;
     steam.enable = true;
     nh.enable = true;
-    firefox.enable = true;
 
     fish = {
       enable = true;
