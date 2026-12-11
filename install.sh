@@ -5,6 +5,7 @@ set -euo pipefail
 
 REPO="https://github.com/TimerLinux/HyprNix.git"
 NIXOS_DIR="/etc/nixos"
+CHANNEL="https://nixos.org/channels/nixos-unstable-small"
 
 info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 
@@ -22,29 +23,21 @@ if command -v git >/dev/null; then
 else
   nix-shell -p git --run "git clone -q --depth 1 '$REPO' '$TMP/HyprNix'"
 fi
-SRC="$TMP/HyprNix/nixos"
+SRC="$TMP/HyprNix"
 
-# 2. Skopiuj moduły
+# 2. Skopiuj moduły NixOS do /etc/nixos
 MODULES=()
-for f in "$SRC"/*.nix; do
+for f in "$SRC"/nixos/*.nix; do
   name="$(basename "$f")"
   MODULES+=("$name")
   sudo cp "$f" "$NIXOS_DIR/$name"
 done
 info "Skopiowano moduły: ${MODULES[*]}"
 
-# 3. Skopiuj dotfiles do /etc/nixos/dotfiles
-info "Kopiowanie dotfiles do $NIXOS_DIR/dotfiles..."
-sudo rm -rf "$NIXOS_DIR/dotfiles"
-sudo cp -r "$SRC/dotfiles" "$NIXOS_DIR/dotfiles"
-
-# Skrypty muszą być wykonywalne (GitHub przez stronę WWW gubi bit +x)
-sudo find "$NIXOS_DIR/dotfiles" -path '*/scripts/*' -type f -exec chmod +x {} +
-
-# 4. /etc/nixos na własność użytkownika (edycja bez sudo, zapis ustawień przez programy)
+# 3. /etc/nixos na własność użytkownika (edycja configu bez sudo)
 sudo chown -R "$(id -un):$(id -gn)" "$NIXOS_DIR"
 
-# 5. Dopisz brakujące moduły do imports w wygenerowanym configuration.nix
+# 4. Dopisz brakujące moduły do imports w wygenerowanym configuration.nix
 TO_ADD=()
 for m in "${MODULES[@]}"; do
   if ! grep -q "\./$m" "$NIXOS_DIR/configuration.nix"; then
@@ -66,25 +59,28 @@ else
   info "Wszystkie moduły są już w imports."
 fi
 
-# 6. Kanały: nixos-unstable
-info "Ustawianie kanałów (nixos-unstable, home-manager)..."
-sudo nix-channel --add https://nixos.org/channels/nixos-unstable nixos
+# 5. Kanał: nixos-unstable-small
+info "Ustawianie kanału nixos-unstable-small..."
+sudo nix-channel --add "$CHANNEL" nixos
 sudo nix-channel --update
 
-# 7. Usuń z ~/.config foldery, które Home Manager zastąpi symlinkami do dotfiles
-for item in "$NIXOS_DIR"/dotfiles/*; do
+# 6. Dotfiles do ~/.config (istniejące foldery są zastępowane)
+info "Kopiowanie dotfiles do ~/.config..."
+mkdir -p "$HOME/.config"
+for item in "$SRC"/config/* "$SRC"/config/.[!.]*; do
   [ -e "$item" ] || continue
-  target="$HOME/.config/$(basename "$item")"
-  if [ -e "$target" ] && [ ! -L "$target" ]; then
-    rm -rf "$target"
-  fi
+  rm -rf "$HOME/.config/$(basename "$item")"
+  cp -r "$item" "$HOME/.config/"
 done
 
-# 8. Rebuild (Home Manager utworzy symlinki ~/.config -> /etc/nixos/dotfiles)
+# Skrypty muszą być wykonywalne (wgrywanie przez stronę GitHuba gubi bit +x)
+find "$HOME/.config" -path '*/scripts/*' -type f -exec chmod +x {} +
+
+# 7. Rebuild
 info "Przebudowa systemu (to potrwa)..."
 sudo nixos-rebuild switch
 
-# 9. Nautilus jako domyślny menedżer plików
+# 8. Nautilus jako domyślny menedżer plików
 if command -v xdg-mime >/dev/null; then
   xdg-mime default org.gnome.Nautilus.desktop inode/directory
 else
