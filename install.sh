@@ -5,7 +5,7 @@ set -euo pipefail
 
 REPO="https://github.com/TimerLinux/HyprNix.git"
 NIXOS_DIR="/etc/nixos"
-CHANNEL="https://nixos.org/channels/nixos-unstable-small"
+CHANNEL="https://nixos.org/channels/nixos-unstable"
 
 info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 
@@ -59,8 +59,8 @@ else
   info "Wszystkie moduły są już w imports."
 fi
 
-# 5. Kanał: nixos-unstable-small
-info "Ustawianie kanału nixos-unstable-small..."
+# 5. Kanał: nixos-unstable
+info "Ustawianie kanału nixos-unstable..."
 sudo nix-channel --add "$CHANNEL" nixos
 sudo nix-channel --update
 
