@@ -66,10 +66,9 @@ else
   info "Wszystkie moduły są już w imports."
 fi
 
-# 6. Kanały: nixos-unstable + Home Manager
+# 6. Kanały: nixos-unstable
 info "Ustawianie kanałów (nixos-unstable, home-manager)..."
 sudo nix-channel --add https://nixos.org/channels/nixos-unstable nixos
-sudo nix-channel --add https://github.com/nix-community/home-manager/archive/master.tar.gz home-manager
 sudo nix-channel --update
 
 # 7. Usuń z ~/.config foldery, które Home Manager zastąpi symlinkami do dotfiles
