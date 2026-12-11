@@ -7,5 +7,4 @@
     "fbcon=vc:2-6"
   ];
   boot.loader.timeout = 0;
-  fileSystems."/".options = [ "noatime" ];
 }
