@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Xtreme Download Manager
-Exec=/home/nixos/Pobrane/xdm-app-9.0.12-linux-x64/xdm-app-9.0.12/bin/xdm-app --minimized
-Icon=xdm-app
-Terminal=false
-X-GNOME-Autostart-enabled=true
