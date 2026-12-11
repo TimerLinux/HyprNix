@@ -76,6 +76,11 @@ done
 # Skrypty muszą być wykonywalne (wgrywanie przez stronę GitHuba gubi bit +x)
 find "$HOME/.config" -path '*/scripts/*' -type f -exec chmod +x {} +
 
+# Ukryj skróty uuctl i Noctalii w launcherze
+mkdir -p "$HOME/.local/share/applications"
+printf '[Desktop Entry]\nType=Application\nName=uuctl\nNoDisplay=true\n' > "$HOME/.local/share/applications/uuctl.desktop"
+printf '[Desktop Entry]\nType=Application\nName=Noctalia\nNoDisplay=true\n' > "$HOME/.local/share/applications/dev.noctalia.Noctalia.desktop"
+
 # 7. Rebuild
 info "Przebudowa systemu (to potrwa)..."
 sudo nixos-rebuild switch
