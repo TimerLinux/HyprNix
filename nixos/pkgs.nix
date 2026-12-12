@@ -21,7 +21,6 @@
     papirus-icon-theme
     nixfmt
     vscodium
-    bazaar
   ];
 
   programs = {
